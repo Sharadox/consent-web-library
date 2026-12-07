@@ -10,6 +10,16 @@ Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
 
 Uses motion 14 (no change to the animations).
 
+## 0.4.0
+
+- consentCopy and the shared labels (0.4.0) (#19)
+
+## 0.3.2
+
+- Workflows from the shared source (#14)
+- Workflows from the shared source (#15)
+- Latest Sharadox libraries: web-library ^0.8.0 (#18)
+
 ## 0.3.1
 
 The panel states its own alignment (header and category rows start on the left, the category text fills its column), so it looks the same on pages whose boxes center by default
@@ -17,3 +27,16 @@ The panel states its own alignment (header and category rows start on the left, 
 ## 0.3.0
 
 Every category required → one button (copy.acknowledge, fallback acceptAll) kept for good, no Deny/Save; copy.details (fallback customize) opens the locked list
+
+## 0.2.0
+
+- Security policy; shared actions 0.1.6 (third-party actions pinned) (#3)
+- Accent for the Accept All button (0.2.0) (#5)
+
+## 0.1.1
+
+- American English; engines follows the Node.js LTS (#1)
+
+## 0.1.0
+
+- Start consent-web-library (0.1.0)
