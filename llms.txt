@@ -1,13 +1,98 @@
 # @sharadox/consent-web-library
 
-> Cookie consent: Accept All/manual kept (localStorage), Deny only for the visit (sessionStorage), required always on, version bump re-asks; themable panel.
+> Cookie consent for websites: categories and versions, Accept All, Deny for the visit only, manual choices kept, hasConsent and openConsent, and a panel styled with CSS variables.
 
-- /consent-copy: consentCopy(content, locale) → ConsentPanel copy from a site's { title, text, categories, labels? } (each { en, pt, … }) and CONSENT_LABELS (shared en/pt buttons: acceptAll, acknowledge, details, deny, customize, save, back, close, alwaysOn, preferences; English for other languages); consentLabel(label, locale, content?) (the footer's "Cookie Preferences" link)
-- Config: { storageKey, version, categories: [{ key, required? }] }
-- /consent: readConsent(config) → { kind: unknown|declined|decided, record? }, saveConsent(config, granted), declineConsent(config), hasConsent(config, key), openConsent(), requiredOnly(config), everything(config), CONSENT_CHANGE_EVENT, CONSENT_OPEN_EVENT
-- /use-consent: useConsent(config) → { status (undefined before hydration), acceptAll, deny, save(granted) }
-- /consent-panel: <ConsentPanel configuration copy={ title, text, acceptAll, deny, customize, save, back, close, alwaysOn, categories: { key: { title, text } } } className icon decoration />; CSS vars --consent-background/-foreground/-muted/-line/-radius/-font
-- Peer: react. License: Sharadox Open Source License 0.3.0
-- Panel CSS variables also include --consent-accent (the Accept All button's background: a color or a gradient; the foreground color by default) and --consent-accent-foreground (its text; the background color by default).
-- /consent-panel/toggle: Toggle: one category's on/off switch inside ConsentPanel
-- Changes by version: CHANGELOG.md (in the package)
+Full documentation: https://sharadox.com/en/documentation/consent-web-library
+
+Cookie consent for websites that respects the visitor's answer:
+
+- **Accept All** and **manual choices** are kept for good.
+- **Deny** lasts only for the current visit: the visitor is asked again on the next one.
+- **Required** categories are always on.
+- **Raising the version** asks everyone again after the categories change.
+- **`hasConsent(…, "analytics")`** tells your code whether it may load a tool.
+- **`openConsent()`** reopens the panel from a "Cookie Preferences" link.
+- **Only required cookies?** The panel just tells: one button (`acknowledge`, such as "Got It", kept for good) and the details (`details`) listing what each category is for. There is nothing to deny.
+
+The panel comes ready made, with Accept All, Deny, Customize, switches and Save Choices. It is animated and styled entirely with CSS variables, and its text comes from props in any language.
+
+## Use
+
+```ts
+export const CONSENT = {
+  storageKey: "consent",
+  version: 1,
+  categories: [{ key: "required", required: true }, { key: "analytics" }],
+};
+```
+
+```tsx
+<ConsentPanel configuration={CONSENT} copy={COPY[locale]} className={styles.panel} icon={<CookieIcon />} />
+```
+
+```css
+.panel {
+  --consent-background: var(--background);
+  --consent-foreground: var(--foreground);
+  --consent-radius: 4px;
+  left: 16px;
+}
+```
+
+```ts
+if (hasConsent(CONSENT, "analytics")) loadAnalytics();
+addEventListener(CONSENT_CHANGE_EVENT, () => {
+  /* the answer changed */
+});
+```
+
+## Install
+
+```sh
+pnpm add @sharadox/consent-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/consent-web-library.
+
+### `@sharadox/consent-web-library/consent`
+
+- `CONSENT_CHANGE_EVENT: "consent-change"`: Window event fired whenever the answer changes, and the one that reopens the consent panel.
+- `CONSENT_OPEN_EVENT: "consent-open"`
+- `requiredOnly(configuration: ConsentConfiguration): Record<string, boolean>`: Only the required categories: what "Deny" grants.
+- `everything(configuration: ConsentConfiguration): Record<string, boolean>`: Every category: what "Accept All" grants.
+- `readConsent(configuration: ConsentConfiguration): ConsentStatus`: Reads the visitor's answer.
+- `hasConsent(configuration: ConsentConfiguration, key: string): boolean`: True when the visitor allowed a category (required categories always are).
+- `saveConsent(configuration: ConsentConfiguration, granted: Record<string, boolean>): void`: Stores an answer ("Accept All" or a manual selection) for good.
+- `declineConsent(configuration: ConsentConfiguration): void`: "Deny": only required categories, and nothing kept for good — the answer lasts for this visit, and the visitor is asked again next time they come.
+- `openConsent(): void`: Reopens the consent panel, for example from a "Cookie Preferences" link.
+- `interface ConsentCategory`: One kind of cookie or storage the site asks about.
+- `interface ConsentConfiguration`: What the site asks about and where the answer is kept.
+- `interface ConsentRecord`: A stored answer.
+- `type ConsentStatus = { kind: "unknown" } | { kind: "declined" } | { kind: "decided"; record: ConsentRecord }`: Where the visitor stands: not asked yet (or the answer is out of date), declined during this visit (asked again next visit), or answered.
+
+### `@sharadox/consent-web-library/consent-copy`
+
+- `CONSENT_LABELS: Readonly<Record<ConsentLabel, Translated>>`: The labels every Sharadox consent panel shares, in English and Portuguese.
+- `consentLabel(label: ConsentLabel, locale: string, content?: Pick<ConsentContent, "labels">): string`: A label in the visitor's language: the site's own when it gives one, otherwise the shared default (English when the default has no such language).
+- `consentCopy(content: ConsentContent, locale: string): ConsentCopy`: The consent panel's copy in one language, from what the site writes (title, text, categories) and the shared labels.
+- `type Translated = Readonly<Record<string, string>>`: Text in each of a site's languages: `{ en: "Cookies", pt: "Cookies" }`.
+- `type ConsentLabel = "acceptAll" | "acknowledge" | "details" | "deny" | "customize" | "save" | "back" | "close" | "alwaysOn" | "preferences"`: The labels every consent panel shares (buttons, and the footer link that reopens it).
+- `interface ConsentContent`: What a site writes for its panel: its title, its text and its categories; any label overrides the default.
+
+### `@sharadox/consent-web-library/consent-panel`
+
+- `ConsentPanel(properties: ConsentPanelProperties): Element`: The cookie panel.
+- `interface ConsentCopy`: Every text the panel shows, in the visitor's language.
+- `interface ConsentPanelProperties`
+
+### `@sharadox/consent-web-library/consent-panel/toggle`
+
+- `Toggle(properties: ToggleProperties): Element`: One cookie category with its on/off switch.
+- `interface ToggleProperties`
+
+### `@sharadox/consent-web-library/use-consent`
+
+- `useConsent(configuration: ConsentConfiguration): ConsentState`: The visitor's cookie answer, kept in sync across the page and other tabs, with the actions that change it.
+- `interface ConsentState`

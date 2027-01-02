@@ -1,0 +1,586 @@
+{
+  "name": "@sharadox/consent-web-library",
+  "description": "Cookie consent for websites: categories and versions, Accept All, Deny for the visit only, manual choices kept, hasConsent and openConsent, and a panel styled with CSS variables.",
+  "homepage": "https://sharadox.com/en/documentation/consent-web-library",
+  "install": "pnpm add @sharadox/consent-web-library",
+  "guide": "Cookie consent for websites that respects the visitor's answer:\n\n- **Accept All** and **manual choices** are kept for good.\n- **Deny** lasts only for the current visit: the visitor is asked again on the next one.\n- **Required** categories are always on.\n- **Raising the version** asks everyone again after the categories change.\n- **`hasConsent(…, \"analytics\")`** tells your code whether it may load a tool.\n- **`openConsent()`** reopens the panel from a \"Cookie Preferences\" link.\n- **Only required cookies?** The panel just tells: one button (`acknowledge`, such as \"Got It\", kept for good) and the details (`details`) listing what each category is for. There is nothing to deny.\n\nThe panel comes ready made, with Accept All, Deny, Customize, switches and Save Choices. It is animated and styled entirely with CSS variables, and its text comes from props in any language.\n\n## Use\n\n```ts\nexport const CONSENT = {\n  storageKey: \"consent\",\n  version: 1,\n  categories: [{ key: \"required\", required: true }, { key: \"analytics\" }],\n};\n```\n\n```tsx\n<ConsentPanel configuration={CONSENT} copy={COPY[locale]} className={styles.panel} icon={<CookieIcon />} />\n```\n\n```css\n.panel {\n  --consent-background: var(--background);\n  --consent-foreground: var(--foreground);\n  --consent-radius: 4px;\n  left: 16px;\n}\n```\n\n```ts\nif (hasConsent(CONSENT, \"analytics\")) loadAnalytics();\naddEventListener(CONSENT_CHANGE_EVENT, () => {\n  /* the answer changed */\n});\n```",
+  "modules": [
+    {
+      "name": "consent",
+      "summary": "",
+      "exports": [
+        {
+          "name": "CONSENT_CHANGE_EVENT",
+          "kind": "constant",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["CONSENT_CHANGE_EVENT: \"consent-change\""],
+          "summary": "Window event fired whenever the answer changes, and the one that reopens the consent panel.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "CONSENT_OPEN_EVENT",
+          "kind": "constant",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["CONSENT_OPEN_EVENT: \"consent-open\""],
+          "summary": "",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "requiredOnly",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["requiredOnly(configuration: ConsentConfiguration): Record<string, boolean>"],
+          "summary": "Only the required categories: what \"Deny\" grants.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "everything",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["everything(configuration: ConsentConfiguration): Record<string, boolean>"],
+          "summary": "Every category: what \"Accept All\" grants.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "readConsent",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["readConsent(configuration: ConsentConfiguration): ConsentStatus"],
+          "summary": "Reads the visitor's answer. A stored answer from an older version counts as not asked.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "hasConsent",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["hasConsent(configuration: ConsentConfiguration, key: string): boolean"],
+          "summary": "True when the visitor allowed a category (required categories always are).",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "saveConsent",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["saveConsent(configuration: ConsentConfiguration, granted: Record<string, boolean>): void"],
+          "summary": "Stores an answer (\"Accept All\" or a manual selection) for good. Required categories are forced on.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "declineConsent",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["declineConsent(configuration: ConsentConfiguration): void"],
+          "summary": "\"Deny\": only required categories, and nothing kept for good — the answer lasts for this visit, and the visitor\nis asked again next time they come.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "openConsent",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent",
+          "signatures": ["openConsent(): void"],
+          "summary": "Reopens the consent panel, for example from a \"Cookie Preferences\" link.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentCategory",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/consent/type",
+          "signatures": ["interface ConsentCategory"],
+          "summary": "One kind of cookie or storage the site asks about.",
+          "examples": [],
+          "members": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Always on: the site needs it to work (language, style, form security).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentConfiguration",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/consent/type",
+          "signatures": ["interface ConsentConfiguration"],
+          "summary": "What the site asks about and where the answer is kept.",
+          "examples": [],
+          "members": [
+            {
+              "name": "storageKey",
+              "type": "string",
+              "optional": false,
+              "summary": "Browser storage key for the answer.",
+              "default": ""
+            },
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "summary": "Raise it when the categories change, so everyone is asked again.",
+              "default": ""
+            },
+            {
+              "name": "categories",
+              "type": "readonly ConsentCategory[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentRecord",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/consent/type",
+          "signatures": ["interface ConsentRecord"],
+          "summary": "A stored answer.",
+          "examples": [],
+          "members": [
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "granted",
+              "type": "Record<string, boolean>",
+              "optional": false,
+              "summary": "Category key → allowed. Required categories are always true.",
+              "default": ""
+            },
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "summary": "When the visitor answered (ISO 8601).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentStatus",
+          "kind": "type",
+          "import": "@sharadox/consent-web-library/consent/type",
+          "signatures": [
+            "type ConsentStatus = { kind: \"unknown\" } | { kind: \"declined\" } | { kind: \"decided\"; record: ConsentRecord }"
+          ],
+          "summary": "Where the visitor stands: not asked yet (or the answer is out of date), declined during this visit (asked again\nnext visit), or answered.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "consent-copy",
+      "summary": "",
+      "exports": [
+        {
+          "name": "CONSENT_LABELS",
+          "kind": "constant",
+          "import": "@sharadox/consent-web-library/consent-copy",
+          "signatures": ["CONSENT_LABELS: Readonly<Record<ConsentLabel, Translated>>"],
+          "summary": "The labels every Sharadox consent panel shares, in English and Portuguese. Other languages give their own.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "consentLabel",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent-copy",
+          "signatures": [
+            "consentLabel(label: ConsentLabel, locale: string, content?: Pick<ConsentContent, \"labels\">): string"
+          ],
+          "summary": "A label in the visitor's language: the site's own when it gives one, otherwise the shared default (English when\nthe default has no such language).",
+          "examples": ["consentLabel(\"preferences\", \"pt\"); // \"Preferências de Cookies\""],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "consentCopy",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/consent-copy",
+          "signatures": ["consentCopy(content: ConsentContent, locale: string): ConsentCopy"],
+          "summary": "The consent panel's copy in one language, from what the site writes (title, text, categories) and the shared\nlabels.",
+          "examples": ["<ConsentPanel configuration={CONFIGURATION} copy={consentCopy(CONSENT, locale)} />"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "Translated",
+          "kind": "type",
+          "import": "@sharadox/consent-web-library/consent-copy/type",
+          "signatures": ["type Translated = Readonly<Record<string, string>>"],
+          "summary": "Text in each of a site's languages: `{ en: \"Cookies\", pt: \"Cookies\" }`.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentLabel",
+          "kind": "type",
+          "import": "@sharadox/consent-web-library/consent-copy/type",
+          "signatures": [
+            "type ConsentLabel = \"acceptAll\" | \"acknowledge\" | \"details\" | \"deny\" | \"customize\" | \"save\" | \"back\" | \"close\" | \"alwaysOn\" | \"preferences\""
+          ],
+          "summary": "The labels every consent panel shares (buttons, and the footer link that reopens it).",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentContent",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/consent-copy/type",
+          "signatures": ["interface ConsentContent"],
+          "summary": "What a site writes for its panel: its title, its text and its categories; any label overrides the default.",
+          "examples": [],
+          "members": [
+            {
+              "name": "title",
+              "type": "Translated",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "text",
+              "type": "Translated",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "categories",
+              "type": "Readonly<Record<string, { title: Translated; text: Translated }>>",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "labels",
+              "type": "Partial<Record<ConsentLabel, Readonly<Record<string, string>>>>",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "consent-panel",
+      "summary": "",
+      "exports": [
+        {
+          "name": "ConsentPanel",
+          "kind": "component",
+          "import": "@sharadox/consent-web-library/consent-panel",
+          "signatures": ["ConsentPanel(properties: ConsentPanelProperties): Element"],
+          "summary": "The cookie panel. It shows while there is no stored answer: Accept All and Save Choices are kept for good, Deny\nonly for this visit (the visitor is asked again next time), and `openConsent()` reopens it on the manual\nselection. When every category is required there is nothing to choose: the panel only tells, with one button\n(`acknowledge`, kept for good) and the details (`details`) showing what each category is for. Styled with CSS variables (`--consent-background`, `--consent-foreground`, `--consent-muted`,\n`--consent-line`, `--consent-radius`, `--consent-font`), placed by `className`.",
+          "examples": ["<ConsentPanel configuration={CONSENT} copy={COPY[locale]} className={styles.panel} />"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentCopy",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/consent-panel/type",
+          "signatures": ["interface ConsentCopy"],
+          "summary": "Every text the panel shows, in the visitor's language.",
+          "examples": [],
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false,
+              "summary": "The summary shown first.",
+              "default": ""
+            },
+            {
+              "name": "acceptAll",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "deny",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "customize",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "save",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "back",
+              "type": "string",
+              "optional": false,
+              "summary": "Back from the manual selection to the summary.",
+              "default": ""
+            },
+            {
+              "name": "close",
+              "type": "string",
+              "optional": false,
+              "summary": "Close the panel when it was reopened from a \"cookie preferences\" link.",
+              "default": ""
+            },
+            {
+              "name": "acknowledge",
+              "type": "string",
+              "optional": true,
+              "summary": "The one button when every category is required (\"Got It\"); Accept All's text if not given.",
+              "default": ""
+            },
+            {
+              "name": "details",
+              "type": "string",
+              "optional": true,
+              "summary": "Opens the categories when every category is required (\"Details\"); Customize's text if not given.",
+              "default": ""
+            },
+            {
+              "name": "alwaysOn",
+              "type": "string",
+              "optional": false,
+              "summary": "Label next to required categories' switches.",
+              "default": ""
+            },
+            {
+              "name": "categories",
+              "type": "Readonly<Record<string, { title: string; text: string }>>",
+              "optional": false,
+              "summary": "Title and explanation of each category, by key.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentPanelProperties",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/consent-panel/type",
+          "signatures": ["interface ConsentPanelProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "configuration",
+              "type": "ConsentConfiguration",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "copy",
+              "type": "ConsentCopy",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "summary": "Extra class for the panel, to place and style it.",
+              "default": ""
+            },
+            {
+              "name": "icon",
+              "type": "ReactNode",
+              "optional": true,
+              "summary": "Shown before the title (a small cookie icon, for example).",
+              "default": ""
+            },
+            {
+              "name": "decoration",
+              "type": "ReactNode",
+              "optional": true,
+              "summary": "Extra decoration inside the panel (corner marks, glows…).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "consent-panel/toggle",
+      "summary": "",
+      "exports": [
+        {
+          "name": "Toggle",
+          "kind": "component",
+          "import": "@sharadox/consent-web-library/consent-panel/toggle",
+          "signatures": ["Toggle(properties: ToggleProperties): Element"],
+          "summary": "One cookie category with its on/off switch.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ToggleProperties",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/consent-panel/toggle/type",
+          "signatures": ["interface ToggleProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "checked",
+              "type": "boolean",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "locked",
+              "type": "boolean",
+              "optional": false,
+              "summary": "Required categories show as on and can't be switched off.",
+              "default": ""
+            },
+            {
+              "name": "lockedLabel",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "onChange",
+              "type": "(checked: boolean) => void",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "use-consent",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useConsent",
+          "kind": "function",
+          "import": "@sharadox/consent-web-library/use-consent",
+          "signatures": ["useConsent(configuration: ConsentConfiguration): ConsentState"],
+          "summary": "The visitor's cookie answer, kept in sync across the page and other tabs, with the actions that change it.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ConsentState",
+          "kind": "interface",
+          "import": "@sharadox/consent-web-library/use-consent/type",
+          "signatures": ["interface ConsentState"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "status",
+              "type": "ConsentStatus | undefined",
+              "optional": false,
+              "summary": "`undefined` on the server and before hydration, so nothing flashes for visitors who already answered.",
+              "default": ""
+            },
+            {
+              "name": "acceptAll",
+              "type": "() => void",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "deny",
+              "type": "() => void",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "save",
+              "type": "(granted: Record<string, boolean>) => void",
+              "optional": false,
+              "summary": "Stores a manual selection.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}
